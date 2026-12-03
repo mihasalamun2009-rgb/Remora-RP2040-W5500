@@ -59,7 +59,7 @@ target_link_libraries(W5500_FILES PRIVATE
 endif()
 
 # Loopback
-add_library(LOOPBACK_FILES STATIC)
+add_library(LOOPBACK_FILES STATIC EXCLUDE_FROM_ALL)
 
 target_sources(LOOPBACK_FILES PUBLIC
         ${WIZNET_DIR}/Application/loopback/loopback.c
@@ -71,7 +71,7 @@ target_include_directories(LOOPBACK_FILES PUBLIC
         )
 
 # DHCP
-add_library(DHCP_FILES STATIC)
+add_library(DHCP_FILES STATIC EXCLUDE_FROM_ALL)
 
 target_sources(DHCP_FILES PUBLIC
         ${WIZNET_DIR}/Internet/DHCP/dhcp.c
@@ -83,7 +83,7 @@ target_include_directories(DHCP_FILES PUBLIC
         )
 
 # DNS
-add_library(DNS_FILES STATIC)
+add_library(DNS_FILES STATIC EXCLUDE_FROM_ALL)
 
 target_sources(DNS_FILES PUBLIC
         ${WIZNET_DIR}/Internet/DNS/dns.c
@@ -95,7 +95,7 @@ target_include_directories(DNS_FILES PUBLIC
         )
 
 # FTP Client
-add_library(FTPCLIENT_FILES STATIC)
+add_library(FTPCLIENT_FILES STATIC EXCLUDE_FROM_ALL)
 
 target_sources(FTPCLIENT_FILES PUBLIC
         ${WIZNET_DIR}/Internet/FTPClient/ftpc.c
@@ -107,7 +107,7 @@ target_include_directories(FTPCLIENT_FILES PUBLIC
         )
 
 # FTP Server
-add_library(FTPSERVER_FILES STATIC)
+add_library(FTPSERVER_FILES STATIC EXCLUDE_FROM_ALL)
 
 target_sources(FTPSERVER_FILES PUBLIC
         ${WIZNET_DIR}/Internet/FTPServer/ftpd.c
@@ -119,7 +119,7 @@ target_include_directories(FTPSERVER_FILES PUBLIC
         )
 
 # HTTP Server
-add_library(HTTPSERVER_FILES STATIC)
+add_library(HTTPSERVER_FILES STATIC EXCLUDE_FROM_ALL)
 
 target_sources(HTTPSERVER_FILES PUBLIC
         ${WIZNET_DIR}/Internet/httpServer/httpParser.c
@@ -133,7 +133,7 @@ target_include_directories(HTTPSERVER_FILES PUBLIC
         )
 
 # MQTT
-add_library(MQTT_FILES STATIC)
+add_library(MQTT_FILES STATIC EXCLUDE_FROM_ALL)
 
 target_sources(MQTT_FILES PUBLIC
         ${WIZNET_DIR}/Internet/MQTT/mqtt_interface.c
@@ -157,7 +157,7 @@ target_include_directories(MQTT_FILES PUBLIC
         ) 
 
 # SNTP
-add_library(SNTP_FILES STATIC)
+add_library(SNTP_FILES STATIC EXCLUDE_FROM_ALL)
 
 target_sources(SNTP_FILES PUBLIC
         ${WIZNET_DIR}/Internet/SNTP/sntp.c

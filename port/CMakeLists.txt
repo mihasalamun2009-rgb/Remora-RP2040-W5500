@@ -39,7 +39,7 @@ target_link_libraries(LWIP_FILES PUBLIC
         )
 
 # timer
-add_library(TIMER_FILES STATIC)
+add_library(TIMER_FILES STATIC EXCLUDE_FROM_ALL)
 
 target_sources(TIMER_FILES PUBLIC
         ${PORT_DIR}/timer/timer.c
