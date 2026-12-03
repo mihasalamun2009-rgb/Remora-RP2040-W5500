@@ -8,6 +8,15 @@ loadrt [EMCMOT]EMCMOT base_period_nsec=[EMCMOT]BASE_PERIOD servo_period_nsec=[EM
 
 	loadrt remora-eth-3.0 
 
+# spindle VFD (Modbus VFD module on the Pico, SP.0 / PV.0 / PV.1)
+
+	loadrt mux2  names=spindle-cmd
+	loadrt abs   names=spindle-abs-cmd,spindle-abs-fb
+	loadrt near  names=spindle-near
+	loadrt comp  names=spindle-comms
+	loadrt and2  names=spindle-at-speed-ok
+	loadrt scale names=spindle-rps
+
 
 # estop and SPI comms enable and feedback
 
@@ -21,6 +30,13 @@ loadrt [EMCMOT]EMCMOT base_period_nsec=[EMCMOT]BASE_PERIOD servo_period_nsec=[EM
 	addf remora.read 			servo-thread
 	addf motion-command-handler servo-thread
 	addf motion-controller 		servo-thread
+	addf spindle-cmd			servo-thread
+	addf spindle-abs-cmd		servo-thread
+	addf spindle-abs-fb			servo-thread
+	addf spindle-near			servo-thread
+	addf spindle-comms			servo-thread
+	addf spindle-at-speed-ok	servo-thread
+	addf spindle-rps			servo-thread
 	addf remora.update-freq 	servo-thread
 	addf remora.write 			servo-thread
 
@@ -53,3 +69,31 @@ loadrt [EMCMOT]EMCMOT base_period_nsec=[EMCMOT]BASE_PERIOD servo_period_nsec=[EM
 	net j2pos-cmd 		joint.2.motor-pos-cmd 	=> remora.joint.2.pos-cmd
 	net j2pos-fb 		remora.joint.2.pos-fb 	=> joint.2.motor-pos-fb
 	net j2enable 		joint.2.amp-enable-out 	=> remora.joint.2.enable
+
+
+# spindle VFD (Modbus RTU via the Pico)
+# remora.SP.0 = commanded rpm, signed (+ M3, - M4), forced to 0 when the spindle is off
+# remora.PV.0 = actual rpm (signed), remora.PV.1 = VFD comms ok (1) / fault (0)
+
+	setp spindle-cmd.in0 0
+	net spindle-rpm-cmd		spindle.0.speed-out		=> spindle-cmd.in1
+	net spindle-on			spindle.0.on			=> spindle-cmd.sel
+	net spindle-rpm-out		spindle-cmd.out			=> remora.SP.0 spindle-abs-cmd.in
+
+# spindle.0.speed-in is in revolutions per SECOND (used by G95 / G96)
+
+	setp spindle-rps.gain 0.0166666667
+	net spindle-rpm-fb		remora.PV.0				=> spindle-rps.in spindle-abs-fb.in
+	net spindle-rps-fb		spindle-rps.out			=> spindle.0.speed-in
+
+# at speed: |actual| within 2% (or 30 rpm) of |commanded| and the VFD is answering
+
+	setp spindle-near.scale 1.02
+	setp spindle-near.difference 30
+	setp spindle-comms.in0 0.5
+	net spindle-rpm-cmd-abs	spindle-abs-cmd.out		=> spindle-near.in1
+	net spindle-rpm-fb-abs	spindle-abs-fb.out		=> spindle-near.in2
+	net spindle-rpm-ok		spindle-near.out		=> spindle-at-speed-ok.in0
+	net spindle-comms-val	remora.PV.1				=> spindle-comms.in1
+	net spindle-comms-ok	spindle-comms.out		=> spindle-at-speed-ok.in1
+	net spindle-at-speed	spindle-at-speed-ok.out	=> spindle.0.at-speed
