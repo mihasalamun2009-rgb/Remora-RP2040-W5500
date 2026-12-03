@@ -2,6 +2,7 @@
 #include <cstdio>
 #include <cerrno>
 #include <string>
+#include <cstring>
 
 
 Pin::Pin(std::string portAndPin, int dir) :
@@ -70,16 +71,14 @@ void Pin::configPin()
 {
     printf("Creating Pin @\n");
 
-    if (this->portAndPin[0] == 'G') // GPXX e.g.GP01 GP21
-    {  
-        this->pinNumber     = this->portAndPin[3] - '0';       
-        uint16_t pin2       = this->portAndPin[2] - '0';       
+    // GPX or GPXX e.g. GP1, GP01, GP21
+    const char* name = this->portAndPin.c_str();
+    char* end = nullptr;
+    long n = (strncmp(name, "GP", 2) == 0) ? strtol(name + 2, &end, 10) : -1;
 
-        if (pin2 > 0) 
-        {
-            this->pinNumber = pin2 * 10 + this->pinNumber ;
-        }
-
+    if (end != nullptr && end != name + 2 && *end == '\0' && n >= 0 && n <= 29)
+    {
+        this->pinNumber = n;
         this->pin = this->pinNumber;
     }
     else

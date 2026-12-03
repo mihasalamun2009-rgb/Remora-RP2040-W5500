@@ -8,13 +8,18 @@
 
 using namespace std;
 
+// Define to toggle GP6 (base) and GP27 (servo) around each thread cycle for scope timing.
+// Off by default: those pins are available to modules (e.g. GP27 as Modbus VFD DE pin).
+//#define THREAD_TIMING_DEBUG
+
 // Thread constructor
 pruThread::pruThread(uint8_t slice, uint32_t frequency) :
 	slice(slice),
 	frequency(frequency)
 {
 	printf("Creating thread %d\n", this->frequency);
-	
+
+#ifdef THREAD_TIMING_DEBUG
 	if (this->slice == 0){
 		gpio_init(6);
 		gpio_set_dir(6, 1);
@@ -23,7 +28,10 @@ pruThread::pruThread(uint8_t slice, uint32_t frequency) :
 	if (this->slice == 1){
 		gpio_init(27);
 		gpio_set_dir(27, 1);
-	}	
+	}
+#endif
+
+	this->hasThreadPost = false;
 
 	this->semaphore = false;
 	this->execute = false;
@@ -62,6 +70,7 @@ void pruThread::run(void)
 	while (this->semaphore == true);	
 		this->semaphore = true;	
 	
+#ifdef THREAD_TIMING_DEBUG
 	if (this->slice == 0){
 		gpio_put(6, 1);
 	}
@@ -69,6 +78,7 @@ void pruThread::run(void)
 	if (this->slice == 1){
 		gpio_put(27, 1);
 	}
+#endif
 
 	// iterate over the Thread pointer vector to run all instances of Module::runModule()
 	for (iter = vThread.begin(); iter != vThread.end(); ++iter) (*iter)->runModule();
@@ -79,13 +89,15 @@ void pruThread::run(void)
 		for (iter = vThreadPost.begin(); iter != vThreadPost.end(); ++iter) (*iter)->runModulePost();
 	}
 	
+#ifdef THREAD_TIMING_DEBUG
 	if (this->slice == 0){
 		gpio_put(6, 0);
-	} 
+	}
 
 	if (this->slice == 1){
 		gpio_put(27, 0);
 	}
+#endif
 
 	this->execute = false;
 	this->semaphore = false;

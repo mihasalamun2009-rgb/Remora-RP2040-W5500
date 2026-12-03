@@ -7,23 +7,35 @@
 
 void createDigitalPin()
 {
-    const char* comment = module["Comment"];
+    const char* comment = module["Comment"] | "";
     printf("\n%s\n",comment);
 
     const char* pin = module["Pin"];
     const char* mode = module["Mode"];
-    const char* invert = module["Invert"];
-    const char* modifier = module["Modifier"];
-    int dataBit = module["Data Bit"];
+    const char* modifier = module["Modifier"] | "None";
+    int dataBit = module["Data Bit"] | 0;
 
-    int mod;
-    bool inv;
-
-    if (!strcmp(invert,"True"))
+    // "Invert" is optional and may be "True"/"False" or a JSON boolean; default false
+    bool inv = false;
+    if (module["Invert"].is<bool>())
     {
-        inv = true;
+        inv = module["Invert"].as<bool>();
     }
-    else inv = false;
+    else
+    {
+        const char* invert = module["Invert"] | "False";
+        inv = !strcmp(invert, "True") || !strcmp(invert, "true");
+    }
+
+    int mod = PULLNONE;
+    if (!strcmp(modifier, "Pull Up")) mod = PULLUP;
+    else if (!strcmp(modifier, "Pull Down")) mod = PULLDOWN;
+
+    if (pin == nullptr || mode == nullptr)
+    {
+        printf("Error - Digital Pin needs \"Pin\" and \"Mode\"\n");
+        return;
+    }
 
     //ptrOutputs = &pruRxData->outputs;
     //ptrInputs = &pruTxData->inputs;

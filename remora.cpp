@@ -88,6 +88,7 @@ extern "C"
 #include "modules/debug/debug.h"
 #include "modules/stepgen/stepgen.h"
 #include "modules/digitalPin/digitalPin.h"
+#include "modules/modbusVFD/modbusVFD.h"
 
 
 /***********************************************************************
@@ -451,6 +452,12 @@ void loadModules()
         const char* thread = module["Thread"];
         const char* type = module["Type"];
 
+        if (thread == nullptr || type == nullptr)
+        {
+            printf("\nSkipping module without \"Thread\" or \"Type\"\n");
+            continue;
+        }
+
         if (!strcmp(thread,"Base"))
         {
             printf("\nBase thread object\n");
@@ -469,6 +476,10 @@ void loadModules()
         	else if (!strcmp(type,"Digital Pin"))
 			{
 				createDigitalPin();
+			}
+        	else if (!strcmp(type,"Modbus VFD"))
+			{
+				createModbusVFD();
 			}
         	else if (!strcmp(type,"Spindle PWM"))
 			{

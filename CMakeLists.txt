@@ -76,6 +76,7 @@ add_executable(remora
         ${CMAKE_SOURCE_DIR}/modules/blink/blink.cpp
         ${CMAKE_SOURCE_DIR}/modules/stepgen/stepgen.cpp
         ${CMAKE_SOURCE_DIR}/modules/digitalPin/digitalPin.cpp
+        ${CMAKE_SOURCE_DIR}/modules/modbusVFD/modbusVFD.cpp
         )
 
 
@@ -93,6 +94,7 @@ target_link_libraries(remora
         hardware_pwm
         hardware_flash
         hardware_sync
+        hardware_uart
         ETHERNET_FILES
         IOLIBRARY_FILES
         LWIP_FILES
