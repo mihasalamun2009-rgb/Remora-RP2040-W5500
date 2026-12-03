@@ -1,6 +1,13 @@
 # CMake minimum required version
 cmake_minimum_required(VERSION 3.12)
 
+# The released firmware (1.0.1, 2.0.0) was built as Debug (-Og) with Pico SDK 1.5.1.
+# Release (-O3) changes the timing and the code generated for the unsynchronised
+# core0/core1 buffer hand-over, and caused periodic packet loss.
+if (NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
+endif()
+
 # Include cmake import file
 include(pico_sdk_import.cmake)
 include(pico_extras_import_optional.cmake)
@@ -16,6 +23,12 @@ set(PICO_COPY_TO_RAM 1)
 
 # Initialize the SDK
 pico_sdk_init()
+
+# SDK 1.5.1 builds pioasm (only needed for the Pico W cyw43 driver) as part of "all";
+# its cmake_minimum_required(3.4) is rejected by CMake 4, and nothing here uses it
+if (TARGET PioasmBuild)
+    set_property(TARGET PioasmBuild PROPERTY EXCLUDE_FROM_ALL TRUE)
+endif()
 
 ## Wiznet stuff
 # Set ethernet chip

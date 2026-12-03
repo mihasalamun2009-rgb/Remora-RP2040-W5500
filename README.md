@@ -17,6 +17,22 @@ and the configs:
 https://github.com/scottalford75/Remora-RP2040-W5500/tree/main/LinuxCNC/Configs/remora-rp2040
 
 
+# Building
+
+The build is pinned to Pico SDK 1.5.1 (see `pico_sdk_import.cmake`) and the Debug
+build type, matching the released 1.0.1 / 2.0.0 firmware. Do not use Release: `-O3`
+caused periodic packet loss ("Ethernet ERROR: Resource temporarily unavailable").
+
+```
+sudo apt install cmake gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib build-essential git python3
+mkdir build && cd build
+cmake .. -DPICO_SDK_FETCH_FROM_GIT=on -DCMAKE_BUILD_TYPE=Debug
+make -j$(nproc)
+```
+
+If you change the SDK version, delete the build directory first: the SDK path is
+cached and an existing build keeps using the previously fetched SDK.
+
 # Troubleshooting:
 
 Ensure you can ping the remora ethernet, the ip shoud be 10.10.10.10

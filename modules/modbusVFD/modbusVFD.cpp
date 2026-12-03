@@ -77,7 +77,7 @@ void createModbusVFD()
     printf("Make Modbus VFD on UART%d, TX GP%d, RX GP%d, DE GP%d, %lu baud, address %d, max %.1f Hz, SP[%d], PV[%d]\n",
            txUart, txPin, rxPin, dePin, (unsigned long)baud, address, maxFreq, sp, pv);
 
-    Module* vfd = new ModbusVFD(UART_INSTANCE(txUart), txPin, rxPin, dePin, baud, address, maxFreq, sp, pv);
+    Module* vfd = new ModbusVFD(txUart ? uart1 : uart0, txPin, rxPin, dePin, baud, address, maxFreq, sp, pv);
     servoThread->registerModule(vfd);
 }
 
