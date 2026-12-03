@@ -32,7 +32,7 @@ void createModbusVFD()
     int txPin = parseGpio(module["TX Pin"] | "GP8");
     int rxPin = parseGpio(module["RX Pin"] | "GP9");
     int dePin = parseGpio(module["DE Pin"] | "GP27");
-    uint32_t baud = module["Baud"] | 19200;
+    uint32_t baud = module["Baud"] | 9600;
     int address = module["Address"] | 1;
     float maxFreq = module["Max Freq"] | 400.0f;
     int sp = module["SP"] | 0;

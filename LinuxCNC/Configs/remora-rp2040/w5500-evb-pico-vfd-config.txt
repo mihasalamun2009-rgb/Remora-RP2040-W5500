@@ -48,7 +48,7 @@
 		"TX Pin":			"GP8",
 		"RX Pin":			"GP9",
 		"DE Pin":			"GP27",
-		"Baud":				19200,
+		"Baud":				9600,
 		"Address":			1,
 		"Max Freq":			400,
 		"SP":				0,
